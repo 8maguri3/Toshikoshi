@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎍 年越しカウントダウン 2027 🎍</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #fff;
+            font-family: 'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            overflow: hidden;
+        }
+        
+        .container {
+            width: 90%;
+            max-width: 800px;
+        }
+        
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: #ffd700;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+        
+        .subtitle {
+            font-size: 1rem;
+            color: #aaa;
+            margin-bottom: 30px;
+        }
+        
+        #countdown {
+            font-size: 8rem;
+            font-weight: bold;
+            color: #00ffff;
+            text-shadow: 0 0 30px rgba(0, 255, 255, 0.7);
+            letter-spacing: 10px;
+            margin: 20px 0;
+            font-variant-numeric: tabular-nums;
+        }
+        
+        #message {
+            font-size: 1.2rem;
+            color: #ffd700;
+            min-height: 30px;
+            margin-bottom: 20px;
+        }
+        
+        #newyear-image {
+            display: none;
+            max-width: 100%;
+            height: auto;
+            border-radius: 20px;
+            box-shadow: 0 0 50px rgba(255, 215, 0, 0.5);
+            margin: 20px auto;
+            animation: fadeIn 2s ease-in;
+        }
+        
+        #happy-text {
+            display: none;
+            font-size: 3rem;
+            color: #ffd700;
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.8);
+            margin: 20px 0;
+            animation: slideIn 1s ease-out;
+        }
+        
+        .notice {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.85rem;
+            color: #888;
+            background: rgba(0,0,0,0.5);
+            padding: 8px 16px;
+            border-radius: 20px;
+        }
+        
+        .firework {
+            position: fixed;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            animation: explode 2s ease-out forwards;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes explode {
+            0% { transform: translate(0, 0); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)); opacity: 0; }
+        }
+        
+        @media (max-width: 600px) {
+            #countdown { font-size: 5rem; }
+            #happy-text { font-size: 2rem; }
+            h1 { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎍 年越しカウントダウン 2027 🎍</h1>
+        <p class="subtitle">あと少しで新年です！</p>
+        
+        <div id="message">ただいま準備中...</div>
+        <div id="countdown">05:10</div>
+        
+        <div id="happy-text">🎉 HAPPY NEW YEAR! 🎉</div>
+        <img id="newyear-image" src="happy_new_year.png" alt="HAPPY NEW YEAR!">
+        
+        <audio id="music" src="Miyabi.wav" preload="auto"></audio>
+    </div>
+    
+    <div class="notice">※本カウントダウンは端末の時刻に基づくため、実際の時刻と数秒の誤差が生じる場合があります。</div>
+
+    <script>
+        // 設定
+        const TARGET_HOUR = 23;
+        const TARGET_MINUTE = 59;
+        const TARGET_SECOND = 50;
+        const START_BEFORE_SECONDS = 310; // 5分10秒前から
+        
+        const countdownEl = document.getElementById('countdown');
+        const messageEl = document.getElementById('message');
+        const happyTextEl = document.getElementById('happy-text');
+        const imageEl = document.getElementById('newyear-image');
+        const musicEl = document.getElementById('music');
+        
+        let hasPlayed = false;
+        
+        function getTargetTime() {
+            const now = new Date();
+            let target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 
+                                  TARGET_HOUR, TARGET_MINUTE, TARGET_SECOND);
+            
+            // 既に過ぎてたら翌日（通常は不要だけど念のため）
+            if (target < now) {
+                target.setDate(target.getDate() + 1);
+            }
+            
+            return target;
+        }
+        
+        function updateCountdown() {
+            const now = new Date();
+            const target = getTargetTime();
+            const startTime = new Date(target.getTime() - START_BEFORE_SECONDS * 1000);
+            
+            // まだ開始時間前
+            if (now < startTime) {
+                const waitSec = Math.ceil((startTime - now) / 1000);
+                messageEl.textContent = `開始まで ${waitSec} 秒...`;
+                countdownEl.textContent = "WAIT";
+                requestAnimationFrame(updateCountdown);
+                return;
+            }
+            
+            // カウントダウン中
+            const remaining = target - now;
+            
+            if (remaining > 0) {
+                const m = Math.floor(remaining / 60000);
+                const s = Math.floor((remaining % 60000) / 1000);
+                countdownEl.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+                messageEl.textContent = "🎆 新年まで...";
+                requestAnimationFrame(updateCountdown);
+            } else {
+                // 年越し！
+                countdownEl.style.display = 'none';
+                messageEl.style.display = 'none';
+                happyTextEl.style.display = 'block';
+                imageEl.style.display = 'block';
+                
+                // 花火エフェクト
+                createFireworks();
+                
+                // 音楽再生
+                if (!hasPlayed) {
+                    musicEl.volume = 1.0;
+                    musicEl.play().catch(e => console.log('音楽再生に失敗:', e));
+                    hasPlayed = true;
+                }
+            }
+        }
+        
+        function createFireworks() {
+            const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff', '#ffd700'];
+            
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const fw = document.createElement('div');
+                    fw.className = 'firework';
+                    fw.style.left = Math.random() * 100 + 'vw';
+                    fw.style.top = Math.random() * 100 + 'vh';
+                    fw.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    fw.style.setProperty('--tx', (Math.random() - 0.5) * 200 + 'px');
+                    fw.style.setProperty('--ty', (Math.random() - 0.5) * 200 + 'px');
+                    document.body.appendChild(fw);
+                    
+                    setTimeout(() => fw.remove(), 2000);
+                }, i * 100);
+            }
+        }
+        
+        // 開始
+        updateCountdown();
+    </script>
+</body>
+</html>

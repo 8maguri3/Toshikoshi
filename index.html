@@ -43,11 +43,11 @@
         }
         
         #countdown {
-            font-size: 8rem;
+            font-size: 6rem;
             font-weight: bold;
             color: #00ffff;
             text-shadow: 0 0 30px rgba(0, 255, 255, 0.7);
-            letter-spacing: 10px;
+            letter-spacing: 5px;
             margin: 20px 0;
             font-variant-numeric: tabular-nums;
         }
@@ -114,7 +114,7 @@
         }
         
         @media (max-width: 600px) {
-            #countdown { font-size: 5rem; }
+            #countdown { font-size: 3.5rem; }
             #happy-text { font-size: 2rem; }
             h1 { font-size: 1.5rem; }
         }
@@ -126,7 +126,7 @@
         <p class="subtitle">あと少しで新年です！</p>
         
         <div id="message">🎆 新年まで...</div>
-        <div id="countdown">00:00</div>
+        <div id="countdown">00:00:00</div>
         
         <div id="happy-text">🎉 HAPPY NEW YEAR! 🎉</div>
         <img id="newyear-image" src="happy_new_year.png" alt="HAPPY NEW YEAR!">
@@ -137,11 +137,8 @@
     <div class="notice">※本カウントダウンは端末の時刻に基づくため、実際の時刻と数秒の誤差が生じる場合があります。</div>
 
     <script>
-        // ============================================================
-        // 設定：ページを開いた瞬間から 00:00:00 へカウントダウン
-        // ============================================================
-        
-        const COUNTDOWN_SECONDS = 310; // 5分10秒で 00:00:00 に到達
+        // 目標：2027年1月1日 00:00:00（端末のタイムゾーン）
+        const targetDate = new Date(2027, 0, 1, 0, 0, 0);
         
         const countdownEl = document.getElementById('countdown');
         const messageEl = document.getElementById('message');
@@ -151,32 +148,35 @@
         
         let hasPlayed = false;
         
-        // ページを開いた時刻を基準に、5分10秒後を 00:00:00 とする
-        const pageOpenTime = new Date();
-        const targetTime = new Date(pageOpenTime.getTime() + COUNTDOWN_SECONDS * 1000);
-        
         function updateCountdown() {
             const now = new Date();
-            const remaining = targetTime - now;
+            const remaining = targetDate - now;
             
             if (remaining > 0) {
-                const totalSeconds = Math.ceil(remaining / 1000);
-                const m = Math.floor(totalSeconds / 60);
+                const totalSeconds = Math.floor(remaining / 1000);
+                const h = Math.floor(totalSeconds / 3600);
+                const m = Math.floor((totalSeconds % 3600) / 60);
                 const s = totalSeconds % 60;
-                countdownEl.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+                
+                // 1時間以上ある時は HH:MM:SS、1時間未満なら MM:SS
+                if (h > 0) {
+                    countdownEl.textContent = 
+                        `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+                } else {
+                    countdownEl.textContent = 
+                        `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+                }
+                
                 requestAnimationFrame(updateCountdown);
             } else {
-                // 00:00:00 到達！
-                countdownEl.textContent = "00:00";
+                // 年越し！
                 countdownEl.style.display = 'none';
                 messageEl.style.display = 'none';
                 happyTextEl.style.display = 'block';
                 imageEl.style.display = 'block';
                 
-                // 花火エフェクト
                 createFireworks();
                 
-                // 音楽再生
                 if (!hasPlayed) {
                     musicEl.volume = 1.0;
                     musicEl.play().catch(e => console.log('音楽再生に失敗:', e));
@@ -204,7 +204,7 @@
             }
         }
         
-        // 即座に開始！
+        // ページを開いた瞬間から開始
         updateCountdown();
     </script>
 </body>

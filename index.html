@@ -125,8 +125,8 @@
         <h1>🎍 年越しカウントダウン 2027 🎍</h1>
         <p class="subtitle">あと少しで新年です！</p>
         
-        <div id="message">カウントダウン開始！</div>
-        <div id="countdown">05:10</div>
+        <div id="message">🎆 新年まで...</div>
+        <div id="countdown">00:00</div>
         
         <div id="happy-text">🎉 HAPPY NEW YEAR! 🎉</div>
         <img id="newyear-image" src="happy_new_year.png" alt="HAPPY NEW YEAR!">
@@ -138,10 +138,10 @@
 
     <script>
         // ============================================================
-        // 設定：ページを開いた瞬間から5分10秒のカウントダウン開始
+        // 設定：ページを開いた瞬間から 00:00:00 へカウントダウン
         // ============================================================
         
-        const START_BEFORE_SECONDS = 310; // 5分10秒
+        const COUNTDOWN_SECONDS = 310; // 5分10秒で 00:00:00 に到達
         
         const countdownEl = document.getElementById('countdown');
         const messageEl = document.getElementById('message');
@@ -151,22 +151,23 @@
         
         let hasPlayed = false;
         
-        // ページを開いた時刻を基準に、5分10秒後を目標時刻に設定
+        // ページを開いた時刻を基準に、5分10秒後を 00:00:00 とする
         const pageOpenTime = new Date();
-        const targetTime = new Date(pageOpenTime.getTime() + START_BEFORE_SECONDS * 1000);
+        const targetTime = new Date(pageOpenTime.getTime() + COUNTDOWN_SECONDS * 1000);
         
         function updateCountdown() {
             const now = new Date();
             const remaining = targetTime - now;
             
             if (remaining > 0) {
-                const m = Math.floor(remaining / 60000);
-                const s = Math.floor((remaining % 60000) / 1000);
+                const totalSeconds = Math.ceil(remaining / 1000);
+                const m = Math.floor(totalSeconds / 60);
+                const s = totalSeconds % 60;
                 countdownEl.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-                messageEl.textContent = "🎆 新年まで...";
                 requestAnimationFrame(updateCountdown);
             } else {
-                // 年越し！
+                // 00:00:00 到達！
+                countdownEl.textContent = "00:00";
                 countdownEl.style.display = 'none';
                 messageEl.style.display = 'none';
                 happyTextEl.style.display = 'block';
